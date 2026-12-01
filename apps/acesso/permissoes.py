@@ -41,14 +41,15 @@ def _empresa_valida(usuario) -> bool:
 
 
 def pode_ver_financeiro(usuario) -> bool:
+    papel = getattr(usuario, 'papel', None)
+
+    if papel in (ADM, DIRETOR):
+        return True
     if usuario is None or not getattr(usuario, 'is_authenticated', False):
         return False
     # O simplejwt só exige que a claim `user_id` exista; um `null` passaria.
     if getattr(usuario, 'id', None) is None or not _empresa_valida(usuario):
         return False
-    papel = getattr(usuario, 'papel', None)
-    if papel in (ADM, DIRETOR):
-        return True
     return papel in (GERENTE, COLABORADOR) and _claim_verdadeira(usuario, 'setor_financeiro')
 
 
